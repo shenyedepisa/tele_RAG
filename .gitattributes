@@ -1,0 +1,2 @@
+mongodb-7.0.20/bin/* filter=lfs diff=lfs merge=lfs -text
+data/mongodb/data/journal/* filter=lfs diff=lfs merge=lfs -text

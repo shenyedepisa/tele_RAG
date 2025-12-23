@@ -1,0 +1,44 @@
+import os
+import json
+import re
+from openai import OpenAI
+from langchain_core.documents import Document
+
+
+LLM_HYDE_PROMPT = """
+你是一位天翼云服务器专家，现在请你结合天翼云服务器安全卫士和服务器防护相关知识回答下列问题.
+请给出用户问题的使用方法，详细分析问题原因，返回有用的内容。
+{query}
+最终的回答请尽可能的精简, 不超过100字:
+"""
+
+
+llm_client = OpenAI(
+    api_key=os.environ['DOUBAO_API_KEY'],
+    base_url=os.environ['DOUBAO_BASE_URL']
+)
+
+
+def request_hyde(query):
+
+    prompt = LLM_HYDE_PROMPT.format(query=query) 
+
+    completion = llm_client.chat.completions.create(
+        model=os.environ["DOUBAO_MODEL_NAME"],
+        messages=[
+            {"role": "system", "content": "你是一个有用的人工智能助手."},
+            {"role": "user", "content": prompt}
+        ],
+        top_p=0,
+        temperature=0.001
+    )
+    result = completion.choices[0].message.content
+
+    return result
+
+
+
+if __name__ == "__main__":
+    query = "如何添加白名单"
+    res = request_hyde(query)
+    print(res)
